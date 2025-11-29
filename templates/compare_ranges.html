@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare with Normal Ranges - {{ t.app_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">{{ t.app_name }}</a>
+            <div class="navbar-controls ms-auto">
+                <div class="dark-mode-toggle" id="darkModeToggle"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card p-5">
+                    <h2 class="text-center mb-3">📊 Compare with Normal Ranges</h2>
+                    <p class="text-center text-muted mb-4">
+                        Enter your biomarker values to see how they compare with healthy ranges
+                    </p>
+
+                    {% if not comparisons %}
+                    <form method="POST">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="gender" class="form-label fw-bold">Select Gender</label>
+                                <select class="form-select" id="gender" name="gender" required>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                                <small class="text-muted">Normal ranges vary by gender</small>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3">Enter Your Values</h5>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="hemoglobin" class="form-label">Hemoglobin (g/dL)</label>
+                                <input type="number" step="0.1" class="form-control" name="hemoglobin"
+                                    placeholder="e.g., 13.5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="ferritin" class="form-label">Ferritin (ng/mL)</label>
+                                <input type="number" step="0.1" class="form-control" name="ferritin"
+                                    placeholder="e.g., 100">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="vitamin_B12" class="form-label">Vitamin B12 (pg/mL)</label>
+                                <input type="number" step="0.1" class="form-control" name="vitamin_B12"
+                                    placeholder="e.g., 400">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="RBC" class="form-label">RBC Count (M/uL)</label>
+                                <input type="number" step="0.01" class="form-control" name="RBC"
+                                    placeholder="e.g., 4.5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="WBC" class="form-label">WBC Count (/uL)</label>
+                                <input type="number" step="1" class="form-control" name="WBC" placeholder="e.g., 7000">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="MCV" class="form-label">MCV (fL)</label>
+                                <input type="number" step="0.1" class="form-control" name="MCV" placeholder="e.g., 90">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="TSH" class="form-label">TSH (mIU/L)</label>
+                                <input type="number" step="0.01" class="form-control" name="TSH"
+                                    placeholder="e.g., 2.5">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="T3" class="form-label">T3 (ng/mL)</label>
+                                <input type="number" step="0.01" class="form-control" name="T3" placeholder="e.g., 1.2">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="T4" class="form-label">T4 (ug/dL)</label>
+                                <input type="number" step="0.1" class="form-control" name="T4" placeholder="e.g., 8.0">
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                Compare Values
+                            </button>
+                        </div>
+                    </form>
+
+                    {% else %}
+                    <!-- Comparison Results -->
+                    <div class="alert alert-info mb-4">
+                        <strong>Results for {{ gender }}</strong> - Values compared with gender-specific normal ranges
+                    </div>
+
+                    <div class="row g-4">
+                        {% for biomarker, data in comparisons.items() %}
+                        <div class="col-md-6">
+                            <div class="card p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="mb-0">{{ biomarker|replace('_', ' ')|title }}</h6>
+                                    <span class="badge 
+                                        {% if data.status == 'normal' %}bg-success
+                                        {% elif data.status == 'low' %}bg-warning text-dark
+                                        {% else %}bg-danger{% endif %}">
+                                        {% if data.status == 'normal' %}✓ Normal
+                                        {% elif data.status == 'low' %}⚠ Low
+                                        {% else %}⚠ High{% endif %}
+                                    </span>
+                                </div>
+
+                                <div class="mb-2">
+                                    <strong>Your Value:</strong> {{ data.value }} {{ data.unit }}
+                                </div>
+
+                                <div class="comparison-bar">
+                                    {% set range_width = data.max - data.min %}
+                                    {% if data.value < data.min %} {% set percentage=(data.value / data.min * 40)|round
+                                        %} {% elif data.value> data.max %}
+                                        {% set percentage = (60 + ((data.value - data.max) / data.max * 40))|round %}
+                                        {% else %}
+                                        {% set percentage = (40 + ((data.value - data.min) / range_width * 20))|round %}
+                                        {% endif %}
+
+                                        <div class="comparison-fill 
+                                        {% if data.status == 'normal' %}normal
+                                        {% else %}abnormal{% endif %}" style="width: {{ [percentage, 100]|min }}%">
+                                            {{ data.value }}
+                                        </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between text-muted small mt-2">
+                                    <span>{{ data.min }}</span>
+                                    <span>Normal: {{ data.min }}-{{ data.max }}</span>
+                                    <span>{{ data.max }}</span>
+                                </div>
+
+                                {% if data.status != 'normal' %}
+                                <div class="alert alert-warning mt-2 mb-0 small">
+                                    {% if data.status == 'low' %}
+                                    Your {{ biomarker|replace('_', ' ') }} is below normal range. Consider consulting a
+                                    healthcare provider.
+                                    {% else %}
+                                    Your {{ biomarker|replace('_', ' ') }} is above normal range. Consider consulting a
+                                    healthcare provider.
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <a href="/compare-ranges" class="btn btn-outline-primary">Compare Different Values</a>
+                        <a href="/predict" class="btn btn-primary">Get Full AI Assessment</a>
+                    </div>
+
+                    <div class="alert alert-info mt-4">
+                        <strong>📌 Note:</strong> These comparisons are based on general healthy ranges. Individual
+                        optimal ranges may vary based on age, health conditions, and other factors. Always consult with
+                        a healthcare professional for personalized advice.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

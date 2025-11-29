@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symptom Checker - {{ t.app_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        .symptom-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .symptom-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .symptom-card.selected {
+            border-color: #667eea;
+            background-color: rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">{{ t.app_name }}</a>
+            <div class="navbar-controls ms-auto">
+                <div class="dark-mode-toggle" id="darkModeToggle"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card p-5">
+                    <h2 class="text-center mb-3">🩺 {{ t.symptom_checker }}</h2>
+                    <p class="text-center text-muted mb-4">
+                        Select all symptoms you're experiencing for a preliminary assessment
+                    </p>
+
+                    <form method="POST">
+                        <div class="row g-3">
+                            {% for symptom in symptoms %}
+                            <div class="col-md-6">
+                                <div class="symptom-card card p-3" onclick="toggleSymptom(this, '{{ symptom }}')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="symptoms"
+                                            value="{{ symptom }}" id="symptom-{{ symptom }}" {% if selected_symptoms and
+                                            symptom in selected_symptoms %}checked{% endif %}>
+                                        <label class="form-check-label w-100" for="symptom-{{ symptom }}">
+                                            <strong>{{ symptom|replace('_', ' ')|title }}</strong>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                Analyze Symptoms
+                            </button>
+                        </div>
+                    </form>
+
+                    {% if results %}
+                    <hr class="my-5">
+
+                    <div id="symptomResults">
+                        <h5 class="mb-4">📋 Preliminary Assessment</h5>
+
+                        {% if results[0][1] > 0 %}
+                        <div class="alert alert-info">
+                            <strong>Based on your symptoms, here are possible conditions:</strong>
+                        </div>
+
+                        <div class="list-group mb-4">
+                            {% for condition, score in results %}
+                            {% if score > 0 %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ condition }}</h6>
+                                        <small class="text-muted">{{ score }} matching symptoms</small>
+                                    </div>
+                                    <div>
+                                        <div class="progress" style="width: 150px; height: 25px;">
+                                            {% set percentage = (score / selected_symptoms|length * 100)|round %}
+                                            <div class="progress-bar bg-primary" role="progressbar"
+                                                style="width: {{ percentage }}%">
+                                                {{ percentage }}%
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-success">
+                            <strong>Good News!</strong> Your symptoms don't strongly indicate any specific condition.
+                            However, if you're concerned, consider a general health checkup.
+                        </div>
+                        {% endif %}
+
+                        <div class="alert alert-warning">
+                            <strong>⚠️ Important:</strong> This is a preliminary assessment only. For accurate
+                            diagnosis, please complete a full prediction with lab test results.
+                        </div>
+
+                        <div class="text-center">
+                            <a href="/predict" class="btn btn-success btn-lg">
+                                Proceed to Full Health Assessment →
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if not results %}
+                    <div class="mt-5">
+                        <h6 class="text-muted">Common Symptoms Explained:</h6>
+                        <div class="accordion" id="symptomAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#fatigue">
+                                        Fatigue
+                                    </button>
+                                </h2>
+                                <div id="fatigue" class="accordion-collapse collapse"
+                                    data-bs-parent="#symptomAccordion">
+                                    <div class="accordion-body">
+                                        Persistent tiredness or lack of energy. Can be associated with iron deficiency,
+                                        B12 deficiency, or thyroid disorders.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#dizziness">
+                                        Dizziness
+                                    </button>
+                                </h2>
+                                <div id="dizziness" class="accordion-collapse collapse"
+                                    data-bs-parent="#symptomAccordion">
+                                    <div class="accordion-body">
+                                        Feeling lightheaded or unsteady. Often linked to iron or B12 deficiency
+                                        affecting blood oxygen levels.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#hairloss">
+                                        Hair Loss
+                                    </button>
+                                </h2>
+                                <div id="hairloss" class="accordion-collapse collapse"
+                                    data-bs-parent="#symptomAccordion">
+                                    <div class="accordion-body">
+                                        Excessive hair shedding. Can indicate iron deficiency or thyroid disorders
+                                        affecting hair growth cycles.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function toggleSymptom(card, symptom) {
+            const checkbox = card.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            card.classList.toggle('selected', checkbox.checked);
+        }
+
+        // Initialize selected state
+        document.querySelectorAll('.symptom-card input:checked').forEach(input => {
+            input.closest('.symptom-card').classList.add('selected');
+        });
+    </script>
+</body>
+
+</html>

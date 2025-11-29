@@ -1,0 +1,13 @@
+flask
+numpy
+pandas
+scikit-learn
+xgboost
+pickle-mixin
+matplotlib
+seaborn
+shap
+reportlab
+openpyxl
+Flask-Session
+python-dotenv

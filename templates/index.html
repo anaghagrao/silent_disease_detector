@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.app_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .feature-card {
+            transition: transform 0.3s;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .navbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">{{ t.app_name }}</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/predict">{{ t.start_prediction }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">{{ t.dashboard }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/symptom-checker">{{ t.symptom_checker }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/compare-ranges">Compare Ranges</a>
+                    </li>
+                </ul>
+                <div class="navbar-controls ms-3">
+                    <!-- Dark Mode Toggle -->
+                    <div class="dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode"></div>
+
+                    <!-- Language Selector -->
+                    <select class="form-select form-select-sm language-selector" onchange="changeLanguage(this.value)">
+                        <option value="en" {% if lang=='en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if lang=='hi' %}selected{% endif %}>हिन्दी</option>
+                        <option value="es" {% if lang=='es' %}selected{% endif %}>Español</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="container">
+            <h1 class="display-4 fw-bold fade-in">{{ t.tagline }}</h1>
+            <p class="lead mb-4 fade-in">{{ t.description }}</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap">
+                <a href="/predict" class="btn btn-light btn-lg px-5 fw-bold hover-lift">{{ t.start_prediction }}</a>
+                <a href="/symptom-checker" class="btn btn-outline-light btn-lg px-5 fw-bold hover-lift">{{
+                    t.symptom_checker }}</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="container my-5">
+        <h2 class="text-center mb-5 fw-bold">Key Features</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card p-4 fade-in">
+                    <div class="text-center mb-3">
+                        <div style="font-size: 3rem;">🩺</div>
+                    </div>
+                    <h3 class="text-primary text-center">AI-Powered Diagnosis</h3>
+                    <p class="text-center">Advanced machine learning algorithms analyze your health data to detect
+                        silent diseases early.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card p-4 fade-in">
+                    <div class="text-center mb-3">
+                        <div style="font-size: 3rem;">📊</div>
+                    </div>
+                    <h3 class="text-success text-center">Health Dashboard</h3>
+                    <p class="text-center">Track your health trends over time with interactive visualizations and
+                        comprehensive reports.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card p-4 fade-in">
+                    <div class="text-center mb-3">
+                        <div style="font-size: 3rem;">💊</div>
+                    </div>
+                    <h3 class="text-danger text-center">Personalized Recommendations</h3>
+                    <p class="text-center">Get tailored diet, exercise, and lifestyle recommendations based on your
+                        results.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conditions Info Section -->
+    <div class="container my-5">
+        <h2 class="text-center mb-5 fw-bold">Conditions We Detect</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4">
+                    <h3 class="text-primary">{{ t.iron_deficiency }}</h3>
+                    <p>Iron deficiency anemia is a common condition where blood lacks adequate healthy red blood cells.
+                        Symptoms include extreme fatigue, weakness, and pale skin.</p>
+                    <ul class="mt-3">
+                        <li>Low hemoglobin levels</li>
+                        <li>Reduced ferritin</li>
+                        <li>Fatigue and dizziness</li>
+                        <li>Pale skin and brittle nails</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4">
+                    <h3 class="text-success">{{ t.b12_deficiency }}</h3>
+                    <p>Vitamin B12 is crucial for brain function and red blood cell production. Deficiency can lead to
+                        nerve damage, fatigue, and cognitive issues.</p>
+                    <ul class="mt-3">
+                        <li>Low B12 levels</li>
+                        <li>Neurological symptoms</li>
+                        <li>Memory problems</li>
+                        <li>Numbness and tingling</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100 p-4">
+                    <h3 class="text-danger">{{ t.thyroid_disorder }}</h3>
+                    <p>The thyroid gland regulates metabolism. Disorders like Hypothyroidism or Hyperthyroidism can
+                        cause weight changes, mood swings, and fatigue.</p>
+                    <ul class="mt-3">
+                        <li>Abnormal TSH levels</li>
+                        <li>Weight fluctuations</li>
+                        <li>Mood changes</li>
+                        <li>Hair loss and fatigue</li>
+                </div>
+                </footer>
+
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

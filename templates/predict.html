@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict - {{ t.app_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            max-width: 900px;
+            margin: 50px auto;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-predict {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-predict:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+            color: white;
+        }
+
+        .section-header {
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            margin: 30px 0 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">{{ t.app_name }}</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/predict">{{ t.start_prediction }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">{{ t.dashboard }}</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/symptom-checker">{{ t.symptom_checker }}</a>
+                    </li>
+                </ul>
+                <div class="navbar-controls ms-3">
+                    <div class="dark-mode-toggle" id="darkModeToggle" title="Toggle Dark Mode"></div>
+                    <select class="form-select form-select-sm language-selector ms-2"
+                        onchange="changeLanguage(this.value)">
+                        <option value="en" {% if lang=='en' %}selected{% endif %}>English</option>
+                        <option value="hi" {% if lang=='hi' %}selected{% endif %}>हिन्दी</option>
+                        <option value="es" {% if lang=='es' %}selected{% endif %}>Español</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container fade-in">
+            <h2 class="text-center mb-4">{{ t.enter_vitals }}</h2>
+            <p class="text-center text-muted mb-4">Fill in your health information for AI-powered risk assessment</p>
+
+            <form action="/predict" method="POST">
+
+                <!-- Patient Information -->
+                <div class="section-header">
+                    <h5 class="text-primary mb-0">{{ t.personal_info }}</h5>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">{{ t.name }} *</label>
+                        <input type="text" class="form-control" id="name" name="name" required
+                            placeholder="Enter your full name">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">{{ t.email }} *</label>
+                        <input type="email" class="form-control" id="email" name="email" required
+                            placeholder="your.email@example.com">
+                        <small class="text-muted">For saving history and sending reports</small>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="age" class="form-label">{{ t.age }}</label>
+                        <input type="number" class="form-control" id="age" name="age" required min="1" max="120"
+                            placeholder="Enter your age">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="gender" class="form-label">{{ t.gender }}</label>
+                        <select class="form-select" id="gender" name="gender" required>
+                            <option value="Male">{{ t.male }}</option>
+                            <option value="Female">{{ t.female }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Blood Test Results -->
+                <div class="section-header">
+                    <h5 class="text-primary mb-0">{{ t.blood_tests }}</h5>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="hemoglobin" class="form-label">Hemoglobin (g/dL)</label>
+                        <input type="number" step="0.1" class="form-control" id="hemoglobin" name="hemoglobin" required
+                            placeholder="e.g., 13.5">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="ferritin" class="form-label">Ferritin (ng/mL)</label>
+                        <input type="number" step="0.1" class="form-control" id="ferritin" name="ferritin" required
+                            placeholder="e.g., 100">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="vitamin_B12" class="form-label">Vitamin B12 (pg/mL)</label>
+                        <input type="number" step="0.1" class="form-control" id="vitamin_B12" name="vitamin_B12"
+                            required placeholder="e.g., 400">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="RBC" class="form-label">RBC Count (M/uL)</label>
+                        <input type="number" step="0.01" class="form-control" id="RBC" name="RBC" required
+                            placeholder="e.g., 4.5">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="WBC" class="form-label">WBC Count (/uL)</label>
+                        <input type="number" step="1" class="form-control" id="WBC" name="WBC" required
+                            placeholder="e.g., 7000">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="MCV" class="form-label">MCV (fL)</label>
+                        <input type="number" step="0.1" class="form-control" id="MCV" name="MCV" required
+                            placeholder="e.g., 90">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="TSH" class="form-label">TSH (mIU/L)</label>
+                        <input type="number" step="0.01" class="form-control" id="TSH" name="TSH" required
+                            placeholder="e.g., 2.5">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="T3" class="form-label">T3 (ng/mL)</label>
+                        <input type="number" step="0.01" class="form-control" id="T3" name="T3" required
+                            placeholder="e.g., 1.2">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="T4" class="form-label">T4 (ug/dL)</label>
+                        <input type="number" step="0.1" class="form-control" id="T4" name="T4" required
+                            placeholder="e.g., 8.0">
+                    </div>
+                </div>
+
+                <!-- Lifestyle & Symptoms -->
+                <div class="section-header">
+                    <h5 class="text-primary mb-0">{{ t.lifestyle }}</h5>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="sleep_hours" class="form-label">Daily Sleep (Hours)</label>
+                        <input type="number" step="0.5" class="form-control" id="sleep_hours" name="sleep_hours"
+                            required placeholder="e.g., 7.5">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="diet_score" class="form-label">Diet Quality Score (1-10)</label>
+                        <input type="number" class="form-control" id="diet_score" name="diet_score" min="1" max="10"
+                            required placeholder="Rate your diet quality">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label d-block">{{ t.symptoms }} (Check all that apply)</label>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="fatigue" name="symptom_fatigue"
+                                    value="1">
+                                <label class="form-check-label" for="fatigue">{{ t.fatigue }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="dizziness" name="symptom_dizziness"
+                                    value="1">
+                                <label class="form-check-label" for="dizziness">{{ t.dizziness }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="hair_loss" name="symptom_hair_loss"
+                                    value="1">
+                                <label class="form-check-label" for="hair_loss">{{ t.hair_loss }}</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="weight_change"
+                                    name="symptom_weight_change" value="1">
+                                <label class="form-check-label" for="weight_change">{{ t.weight_change }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>💡 Tip:</strong> Hover over field labels to see normal ranges. Make sure all values are from
+                    recent lab tests.
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-predict btn-lg w-100">{{ t.analyze }}</button>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a href="/symptom-checker" class="text-muted">Not sure? Try our Symptom Checker first →</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>
